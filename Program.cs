@@ -18,8 +18,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("İbrahim HD")]
 [assembly: AssemblyProduct("DSF")]
 [assembly: AssemblyCopyright("© 2026 İbrahim HD")]
-[assembly: AssemblyVersion("4.2.0.0")]
-[assembly: AssemblyFileVersion("4.2.0.0")]
+[assembly: AssemblyVersion("4.3.0.0")]
+[assembly: AssemblyFileVersion("4.3.0.0")]
 
 namespace DSF
 {
@@ -113,7 +113,7 @@ namespace DSF
 
         public MainForm()
         {
-            Text = "DSF v4.2 // CYBERPUNK KURULUM & DNS ARACI";
+            Text = "DSF v4.3 // CYBERPUNK KURULUM & DNS ARACI";
             Size = new Size(1020, 840);
             MinimumSize = new Size(900, 700);
             StartPosition = FormStartPosition.CenterScreen;
@@ -172,6 +172,8 @@ namespace DSF
                 new AppItem { Category = "Ofis, Metin ve PDF", Name = "SumatraPDF", Description = "Ultra hafif, anında açılan PDF okuyucu (opsiyonel)", WingetId = "SumatraPDF.SumatraPDF", Source = "winget", EstimatedSizeMB = 12, DefaultChecked = false },
                 new AppItem { Category = "Ofis, Metin ve PDF", Name = "PDF24 Creator (Ücretsiz Düzenleyici)", Description = "%100 ücretsiz, Türkçe PDF birleştirme, bölme, düzenleme ve sıkıştırma", WingetId = "geeksoftwareGmbH.PDF24Creator", Source = "winget", EstimatedSizeMB = 220, DefaultChecked = true },
                 new AppItem { Category = "Ofis, Metin ve PDF", Name = "PDFgear (Ücretsiz Düzenleyici)", Description = "Modern ücretsiz PDF düzenleme, dönüştürme ve imzalama aracı (opsiyonel)", WingetId = "PDFgear.PDFgear", Source = "winget", EstimatedSizeMB = 160, DefaultChecked = false },
+                new AppItem { Category = "Ofis, Metin ve PDF", Name = "ONLYOFFICE Desktop Editors", Description = "Ücretsiz, Microsoft Office formatlarıyla uyumlu ofis paketi (opsiyonel)", WingetId = "ONLYOFFICE.DesktopEditors", Source = "winget", EstimatedSizeMB = 286, DefaultChecked = false },
+                new AppItem { Category = "Ofis, Metin ve PDF", Name = "LibreOffice", Description = "Ücretsiz ve açık kaynak ofis paketi — Writer, Calc, Impress (opsiyonel)", WingetId = "TheDocumentFoundation.LibreOffice", Source = "winget", EstimatedSizeMB = 359, DefaultChecked = false },
                 new AppItem { Category = "Ofis, Metin ve PDF", Name = "Adobe Acrobat Reader (64-bit)", Description = "Standart PDF görüntüleyici ve yazdırıcı", WingetId = "Adobe.Acrobat.Reader.64-bit", Source = "winget", EstimatedSizeMB = 380, DefaultChecked = true },
                 new AppItem { Category = "Ofis, Metin ve PDF", Name = "Microsoft Office (365)", Description = "Word, Excel, PowerPoint, Outlook — büyük boyutlu olduğu için EN SON kurulur", WingetId = "Microsoft.Office", Source = "winget", EstimatedSizeMB = 3500, DefaultChecked = true },
 
@@ -342,8 +344,12 @@ namespace DSF
             var btnDnsReset = CreateCyberButton("Normal (Otomatik DNS)", 546, 166, Color.FromArgb(16, 44, 38), NeonGreen);
             btnDnsReset.Click += (s, e) => ApplyDnsAsync("Otomatik (DHCP)", null, null);
 
+            var btnOfficeLicense = CreateCyberButton("Office Lisans", 726, 134, Color.FromArgb(46, 36, 18), NeonYellow);
+            btnOfficeLicense.FlatAppearance.BorderColor = NeonYellow;
+            btnOfficeLicense.Click += (s, e) => ShowOfficeLicenseDialog();
+
             _dnsButtons.AddRange(new[] { btnDnsGoogle, btnDnsCloudflare, btnDnsYandex, btnDnsReset });
-            dnsPanel.Controls.AddRange(new Control[] { dnsTitle, btnDnsGoogle, btnDnsCloudflare, btnDnsYandex, btnDnsReset });
+            dnsPanel.Controls.AddRange(new Control[] { dnsTitle, btnDnsGoogle, btnDnsCloudflare, btnDnsYandex, btnDnsReset, btnOfficeLicense });
 
             // 4. ARAÇ ÇUBUĞU (SEÇİM + AKORDEON + GÖMÜLÜ WINRAR)
             var toolbar = new Panel
@@ -881,7 +887,7 @@ namespace DSF
         private async void MainForm_Shown(object sender, EventArgs e)
         {
             AdjustItemWidths();
-            AppendLog("DSF v4.2 Cyberpunk başlatıldı — Donanım ve Winget kontrol ediliyor...");
+            AppendLog("DSF v4.3 Cyberpunk başlatıldı — Donanım ve Winget kontrol ediliyor...");
 
             var hwTask = Task.Run(() => ReadHardwareInfo());
             var wingetTask = Task.Run(() => CheckWingetAvailable());
@@ -1142,7 +1148,7 @@ namespace DSF
                     AppendLog(string.Format("    • Resmi bağlantıdan indiriliyor: {0}", app.DirectFileName));
 
                     var req = (HttpWebRequest)WebRequest.Create(app.DirectUrl);
-                    req.UserAgent = "DSF-Installer/4.2";
+                    req.UserAgent = "DSF-Installer/4.3";
                     using (var resp = (HttpWebResponse)req.GetResponse())
                     using (var stream = resp.GetResponseStream())
                     using (var fs = new FileStream(localPath, FileMode.Create, FileAccess.Write, FileShare.None))
@@ -1308,6 +1314,160 @@ namespace DSF
             _btnClearAll.Enabled = !running;
             foreach (var b in _dnsButtons) b.Enabled = !running;
             foreach (var app in _apps) app.CheckBox.Enabled = !running;
+        }
+
+        private string FindOfficeOsppScript()
+        {
+            string[] candidates = new[]
+            {
+                @"C:\Program Files\Microsoft Office\Office16\OSPP.VBS",
+                @"C:\Program Files (x86)\Microsoft Office\Office16\OSPP.VBS",
+                @"C:\Program Files\Microsoft Office\root\Office16\OSPP.VBS",
+                @"C:\Program Files (x86)\Microsoft Office\root\Office16\OSPP.VBS",
+                @"C:\Program Files\Microsoft Office\Office15\OSPP.VBS",
+                @"C:\Program Files (x86)\Microsoft Office\Office15\OSPP.VBS"
+            };
+            return candidates.FirstOrDefault(File.Exists);
+        }
+
+        private string RunOsppCommand(string osppPath, string args)
+        {
+            try
+            {
+                var psi = new ProcessStartInfo
+                {
+                    FileName = "cscript.exe",
+                    Arguments = "//nologo \"" + osppPath + "\" " + args,
+                    UseShellExecute = false,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    CreateNoWindow = true,
+                    StandardOutputEncoding = Encoding.GetEncoding(857)
+                };
+                using (var p = Process.Start(psi))
+                {
+                    string output = p.StandardOutput.ReadToEnd();
+                    string err = p.StandardError.ReadToEnd();
+                    p.WaitForExit(30000);
+                    string combined = (output + "\r\n" + err).Trim();
+                    return string.IsNullOrEmpty(combined) ? "Çıktı alınamadı." : combined;
+                }
+            }
+            catch (Exception ex)
+            {
+                return "Hata: " + ex.Message;
+            }
+        }
+
+        private void ShowOfficeLicenseDialog()
+        {
+            using (var dlg = new Form())
+            {
+                dlg.Text = "Office Lisans ve Etkinleştirme Yardımcısı (Resmi)";
+                dlg.Size = new Size(640, 440);
+                dlg.StartPosition = FormStartPosition.CenterParent;
+                dlg.FormBorderStyle = FormBorderStyle.FixedDialog;
+                dlg.MaximizeBox = false;
+                dlg.MinimizeBox = false;
+                dlg.BackColor = BgDark;
+                dlg.ForeColor = TextPrimary;
+
+                var infoLbl = new Label
+                {
+                    Text = "Yüklü Microsoft Office lisans durumunu görüntüleyebilir veya resmi ürün anahtarınızla etkinleştirebilirsiniz.",
+                    ForeColor = TextMuted,
+                    Font = new Font("Segoe UI", 9f),
+                    Location = new Point(16, 14),
+                    Size = new Size(592, 22)
+                };
+
+                var btnStatus = CreateCyberButton("Lisans Durumunu Kontrol Et", 16, 200, Color.FromArgb(20, 42, 66), NeonCyan);
+                btnStatus.Location = new Point(16, 44);
+
+                var btnAccount = CreateCyberButton("Microsoft Hesabım (Web)", 226, 190, Color.FromArgb(16, 44, 38), NeonGreen);
+                btnAccount.Location = new Point(226, 44);
+                btnAccount.Click += (s, e) =>
+                {
+                    try { Process.Start("https://account.microsoft.com/services"); }
+                    catch (Exception ex) { MessageBox.Show("Tarayıcı açılamadı: " + ex.Message, "DSF"); }
+                };
+
+                var keyLbl = new Label
+                {
+                    Text = "Resmi Ürün Anahtarı (opsiyonel):",
+                    ForeColor = NeonYellow,
+                    Font = new Font("Segoe UI", 8.8f, FontStyle.Bold),
+                    Location = new Point(16, 86),
+                    AutoSize = true
+                };
+
+                var txtKey = new TextBox
+                {
+                    Location = new Point(16, 108),
+                    Size = new Size(420, 26),
+                    BackColor = BgPanel,
+                    ForeColor = TextPrimary,
+                    Font = new Font("Consolas", 10f),
+                    BorderStyle = BorderStyle.FixedSingle
+                };
+
+                var btnActivate = CreateCyberButton("Anahtar ile Etkinleştir", 446, 162, Color.FromArgb(46, 36, 18), NeonYellow);
+                btnActivate.Location = new Point(446, 106);
+
+                var outBox = new TextBox
+                {
+                    Location = new Point(16, 146),
+                    Size = new Size(592, 236),
+                    Multiline = true,
+                    ReadOnly = true,
+                    ScrollBars = ScrollBars.Vertical,
+                    BackColor = BgPanel,
+                    ForeColor = Color.FromArgb(203, 213, 225),
+                    Font = new Font("Consolas", 8.6f),
+                    BorderStyle = BorderStyle.FixedSingle,
+                    Text = "Lisans durumunu görmek için yukarıdaki 'Lisans Durumunu Kontrol Et' butonuna basın."
+                };
+
+                btnStatus.Click += async (s, e) =>
+                {
+                    string ospp = FindOfficeOsppScript();
+                    if (ospp == null)
+                    {
+                        outBox.Text = "Bu bilgisayarda klasik Microsoft Office (OSPP.VBS) kurulumu bulunamadı.\r\nMicrosoft 365 oturum açma için 'Microsoft Hesabım (Web)' butonunu kullanabilirsiniz.";
+                        return;
+                    }
+                    outBox.Text = "Lisans durumu sorgulanıyor...";
+                    btnStatus.Enabled = false;
+                    string result = await Task.Run(() => RunOsppCommand(ospp, "/dstatus"));
+                    outBox.Text = result;
+                    btnStatus.Enabled = true;
+                };
+
+                btnActivate.Click += async (s, e) =>
+                {
+                    string key = txtKey.Text.Trim().ToUpperInvariant();
+                    if (key.Length < 25)
+                    {
+                        MessageBox.Show("Lütfen geçerli bir 25 haneli resmi ürün anahtarı girin (XXXXX-XXXXX-XXXXX-XXXXX-XXXXX).", "DSF", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+                    string ospp = FindOfficeOsppScript();
+                    if (ospp == null)
+                    {
+                        outBox.Text = "OSPP.VBS bulunamadı. Lütfen Office kurulumunun tamamlandığından emin olun.";
+                        return;
+                    }
+                    outBox.Text = "Ürün anahtarı yükleniyor ve resmi etkinleştirme deneniyor...";
+                    btnActivate.Enabled = false;
+                    string r1 = await Task.Run(() => RunOsppCommand(ospp, "/inpkey:" + key));
+                    string r2 = await Task.Run(() => RunOsppCommand(ospp, "/act"));
+                    outBox.Text = "=== Anahtar Yükleme ===\r\n" + r1 + "\r\n\r\n=== Etkinleştirme ===\r\n" + r2;
+                    btnActivate.Enabled = true;
+                };
+
+                dlg.Controls.AddRange(new Control[] { infoLbl, btnStatus, btnAccount, keyLbl, txtKey, btnActivate, outBox });
+                dlg.ShowDialog(this);
+            }
         }
 
         private void AppendLog(string message)
