@@ -516,7 +516,9 @@ namespace DSF
             _listPanel.SizeChanged += (s, e) => AdjustItemWidths();
 
             var accentCycle = new[] { NeonCyan, NeonPink, NeonGreen, NeonPurple, NeonYellow, NeonCyan, NeonPink, NeonGreen };
-            var grouped = _apps.GroupBy(a => a.Category).ToList();
+            var grouped = _apps.GroupBy(a => a.Category)
+                .OrderBy(g => g.Key, StringComparer.Create(TrCulture, true))
+                .ToList();
 
             for (int gIdx = 0; gIdx < grouped.Count; gIdx++)
             {
