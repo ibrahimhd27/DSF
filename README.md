@@ -13,9 +13,9 @@ Format atılmış Windows 10/11 bilgisayarlarda günlük ihtiyaç duyulan temel 
 - **Açılışta Donanım Özeti:** 64/32-bit mimari, İşlemci, RAM, Ekran Kartı ve Anakart modeli.
 - **Tek Tık Hızlı DNS Değiştirici:** Google (`8.8.8.8`), Cloudflare (`1.1.1.1`), Yandex (`77.88.8.8`) ve Normal (Otomatik DHCP) sıfırlama.
 - **Akıllı Küçükten Büyüğe Sıralama:** Küçük programlar ilk başta, Microsoft Office (~3.5 GB) en sonda kurulur.
-- **8 Açılır-Kapanır Kategori (47 Program):** Temel Sistem Bileşenleri (C++ x86/x64, .NET 8, DirectX, WebView2, Java, Access Database Engine 32/64-bit), Arşiv & Donanım (WinRAR, Rufus, Everything, HWiNFO), Ofis & Ücretsiz PDF (Office, Notepad++, PDF24, PDFgear, Adobe Reader), Tarayıcılar & Mail (Chrome, Firefox, Opera, Maxthon, Thunderbird), Yardımcı Araçlar (Lightshot, FDM, PowerToys, ShareX, AnyDesk), Sohbet (WhatsApp, LINE, WeChat, imo), Yapay Zekâ (Qwen, Claude, Claude Code, ChatGPT, Codex, Antigravity, Grok Build, DeepSeek Harness) ve Android Emülatörler & Medya (BlueStacks, Google Play Games, MEmu, VLC, K-Lite Codec).
+- **8 Açılır-Kapanır Kategori (48 Program, A–Z Sıralı):** Temel Sistem Bileşenleri (C++ x86/x64, .NET 8, DirectX, WebView2, Java, Access Database Engine 32/64-bit), Arşiv & Donanım (WinRAR, Rufus, Everything, HWiNFO), Ofis & Ücretsiz PDF (Office, Notepad++, PDF24, PDFgear, Adobe Reader), Tarayıcılar & Mail (Chrome, Firefox, Opera, Maxthon, Thunderbird), Yardımcı Araçlar (Lightshot, FDM, PowerToys, ShareX, AnyDesk), Sohbet (WhatsApp, LINE, WeChat, imo), Yapay Zekâ (Qwen, Qwen Code Desktop, Claude, Claude Code, ChatGPT, Codex, Antigravity, Grok Build, DeepSeek Harness) ve Android Emülatörler & Medya (BlueStacks, Google Play Games, MEmu, VLC, K-Lite Codec).
 
-## SHA-256 Doğrulama Kodu (`v4.1`)
+## SHA-256 Doğrulama Kodu (`v4.2`)
 ```text
-09D2D7F5AD0E007D2BFFE0C6591895F3A93E51D32AB28A9C6AD272C9689046F6  DSF.exe
+BF4DC18B3060CCED01AD32318340424BB2545A5CEAF36442416D61220DFD0903  DSF.exe
 ```
